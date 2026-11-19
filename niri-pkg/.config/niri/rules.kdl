@@ -64,3 +64,14 @@ window-rule {
     open-focused false
     default-floating-position x=24 y=24 relative-to="bottom-right"
 }
+// Spotifast swaps one window for the other: the Winamp window (fixed size,
+// so niri floats it on its own) and the big window. Without this rule the
+// big window opened as a TILED column off screen and took no focus, so
+// Winamp's close button (= back to the big window) looked like a quit.
+// Seen 19 Nov 2026 with `niri msg -j windows`: the big window tiled, not
+// focused, focus left on Chrome.
+window-rule {
+    match app-id=r#"^spotifast$"#
+    open-floating true
+    open-focused true
+}
