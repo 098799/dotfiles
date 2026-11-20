@@ -69,6 +69,10 @@
     {
       "passKeys": "",
       "pattern": "https?://p340*/*"
+    },
+    {
+      "passKeys": "u p U P j ;",
+      "pattern": "https?://cycle.agents.legartis.ai/*"
     }
   ]
 }
