@@ -111,7 +111,17 @@ layout_hdmi() {
 
 # The LG TV on HDMI is 4K; "auto" takes its preferred mode (3840x2160@60) and
 # lets niri pick the scale from the reported physical size.
+# The TV is lit already at its preferred mode, at 0,0, and the desk screens are off: a second Game run (a second
+# tap on the phone) sets nothing again. A mode set, even to the same mode, drops the HDMI sound to the laptop.
+hdmi_native_up() {
+    niri msg -j outputs | jq -e --arg h "$HDMI" --arg e "$EXTERNAL" --arg l "$LAPTOP" '
+        .[$h].logical != null and .[$h].logical.x == 0 and .[$h].logical.y == 0
+        and .[$h].current_mode == ([.[$h].modes | to_entries[] | select(.value.is_preferred) | .key][0])
+        and (.[$e].logical // null) == null and (.[$l].logical // null) == null' >/dev/null 2>&1
+}
+
 layout_hdmi_native() {
+    hdmi_native_up && return 0
     niri msg output "$EXTERNAL" off
     niri msg output "$HDMI" on
     external_live "$HDMI" || return 1
@@ -147,6 +157,12 @@ hdmi_card() {
 
 sound_hdmi() {
     local card port sink i
+    # On HDMI already (a second Game run): the card's profile is not set again, only stray streams move over
+    sink=$(pactl get-default-sink 2>/dev/null)
+    if [[ $sink == alsa_output.*HDMI*__sink ]]; then
+        set_sink "$sink"
+        return
+    fi
     card=$(hdmi_card)
     [[ -n $card ]] || { notify-send -u critical "sound" "no HDMI sound card"; return 1; }
     for i in $(seq 1 40); do
@@ -258,16 +274,31 @@ layout_game() {
 # from inside the run and would inherit a lock fd for hours.
 GAME_PID=${XDG_RUNTIME_DIR:-/tmp}/niri-screen-switch-game.pid
 
+# The pid file is made with noclobber, so two runs that start in the same instant cannot both take it. A second
+# run waits for the first to end (max 2 min) and runs nothing: the caller's next step (the phone's game,
+# app/pc_game.sh in ~/tv) then comes after Big Picture is up, as after the first run. A pid file whose run is gone
+# (killed) is taken over.
 game_once() {
-    local pid
-    pid=$(cat "$GAME_PID" 2>/dev/null)
-    if [[ -n $pid ]] && kill -0 "$pid" 2>/dev/null; then
-        notify-send "game" "Game is already starting - wait for it."
-        return 0
-    fi
-    echo $$ >"$GAME_PID"
-    "$@"
-    rm -f "$GAME_PID"
+    local pid try n rc me=$BASHPID   # this run's process ($BASHPID inside the ( ) below is the subshell's)
+    for try in 1 2; do
+        if (set -C; echo "$me" >"$GAME_PID") 2>/dev/null; then
+            "$@"
+            rc=$?
+            rm -f "$GAME_PID"
+            return $rc
+        fi
+        pid=$(cat "$GAME_PID" 2>/dev/null)
+        if [[ -n $pid ]] && kill -0 "$pid" 2>/dev/null; then
+            notify-send "game" "Game is already starting - wait for it."
+            for n in $(seq 1 240); do
+                kill -0 "$pid" 2>/dev/null || break
+                sleep 0.5
+            done
+            return 0
+        fi
+        rm -f "$GAME_PID"
+    done
+    return 1
 }
 
 # Big Picture opens as an ordinary tiled column on the TV. Wait for its window
