@@ -400,9 +400,7 @@ bindsym $mod+$mod1+Shift+c --release exec --no-startup-id $HOME/bin/autoclick
 # Notification control. dunst dropped its own [shortcuts] section in 1.7, so
 # the combos that used to live in dunstrc are bound here instead.
 #
-# NOT on Alt+space / Ctrl+Alt+space, where dunstrc had them: Alt+space is
-# espanso's search bar. An i3 bindsym takes an X grab on the key, so espanso
-# would simply stop receiving it — with no error anywhere. $mod+` is free.
+# NOT on Alt+space / Ctrl+Alt+space, where dunstrc had them. $mod+` is free.
 bindsym $mod+grave          exec --no-startup-id dunstctl close
 bindsym $mod+Shift+grave    exec --no-startup-id dunstctl close-all
 bindsym Ctrl+Mod4+h         exec --no-startup-id dunstctl history-pop
@@ -502,7 +500,6 @@ bindsym $mod+space exec --no-startup-id ~/bin/niri-mic-mute && pkill -RTMIN+11 i
 
 exec --no-startup-id bluetoothctl power on
 exec --no-startup-id gammastep
-exec --no-startup-id espanso service start
 
 # Windows 95 keybindings, switched on and off by `w95-switch` (symlink into
 # win95-keys.conf or no-keys.conf). An include can only *add* bindings — i3

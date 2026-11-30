@@ -26,8 +26,8 @@ spawn-at-startup "syncthing"
 spawn-at-startup "gammastep"                // uses wlr-gamma-control on niri
 spawn-sh-at-startup "bluetoothctl power on"
 spawn-at-startup "w95-sysmon" "--hidden"
-// xsettingsd still matters: it is what tells the Xwayland apps (the
-// espanso X11 build, anything not yet ported) their DPI, theme and fonts.
+// xsettingsd still matters: it is what tells the Xwayland apps (anything
+// not yet ported) their DPI, theme and fonts.
 spawn-at-startup "xsettingsd"
 // Screen sharing (Slack, Meet, OBS, and `niri-record-window`'s picker) goes
 // through xdg-desktop-portal, which reads XDG_CURRENT_DESKTOP ONCE at start to
@@ -38,5 +38,4 @@ spawn-at-startup "xsettingsd"
 // portal that is not running dbus-activates later with the right environment.
 spawn-sh-at-startup "systemctl --user try-restart xdg-desktop-portal.service"
 // i3-only, no Wayland twin: picom (niri composites), xsettingsd, volumeicon
-// (waybar's pulseaudio module), autokey-gtk, espanso (the X11 build; the
-// wayland build is a separate package), theme-restore (writes X-only files).
+// (waybar's pulseaudio module), autokey-gtk, theme-restore (writes X-only files).

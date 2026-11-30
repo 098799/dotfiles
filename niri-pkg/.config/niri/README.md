@@ -374,10 +374,8 @@ display. `kill -USR1` unlocks it.
 
 ## Not ported from i3
 
-- **espanso and autokey do not work here.** The installed espanso build is
-  `espanso-x11-bin`, which sees only Xwayland windows. Text expansion does
-  not work in Alacritty or in any Wayland window, and you get no error. The
-  fix is the separate `espanso-wayland` package (AUR).
+- **autokey does not work here.** espanso was removed (30 Nov 2026): it was
+  not in use, and the X11 build saw only Xwayland windows.
 - `Mod+Shift+V` "restart i3": niri has nothing to restart. `Mod+Shift+X`
   quits the session (it asks first).
 - picom: niri draws the corners and shadows itself (`layout.kdl`, `rules.kdl`).
