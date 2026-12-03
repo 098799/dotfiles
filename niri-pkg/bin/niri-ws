@@ -14,7 +14,8 @@ names none, and this script names them at runtime (niri's set-workspace-name):
               focused output gets the name and moves to NAME's place in ORDER.
   daemon      A named workspace with no window that is not the active one of its
               output loses its name, and niri then removes it. At login it names the
-              first workspace ORDER[0].
+              first workspace ORDER[0]. It also puts the named workspaces back in
+              ORDER when a screen plug or unplug made niri shuffle them.
 
 niri always keeps one unnamed empty workspace at the end of each output. That one
 stays: it cannot be removed.
@@ -110,6 +111,31 @@ def sweep(first: bool = False) -> None:
     for w in wss:
         if w["name"] is not None and not w["is_active"] and w["id"] not in used:
             action("UnsetWorkspaceName", reference={"Id": w["id"]})
+    reorder()
+
+
+def reorder() -> None:
+    """Put the named workspaces of each output back in ORDER, at its top.
+
+    make() places a workspace once. A screen plugged in or pulled out makes niri
+    move workspaces between outputs in its own order (a workspace made on the
+    laptop panel lands first on the monitor), so the daemon corrects that here.
+    """
+    for _ in range(len(ORDER) * 2):  # one move per pass; idx shifts after each
+        wss = niri("Workspaces")
+        if wss is None:
+            return
+        for output in sorted({w["output"] for w in wss if w["output"]}):
+            mine = sorted((w for w in wss if w["output"] == output), key=lambda w: w["idx"])
+            named = [w for w in mine if w["name"] is not None]
+            wanted = sorted(named, key=lambda w: (rank(w["name"]), w["idx"]))
+            wrong = next((i for i, w in enumerate(wanted) if w["idx"] != mine[i]["idx"]), None)
+            if wrong is not None:
+                ws = wanted[wrong]
+                action("MoveWorkspaceToIndex", index=mine[wrong]["idx"], reference={"Id": ws["id"]})
+                break
+        else:
+            return
 
 
 def daemon() -> int:
