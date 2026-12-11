@@ -124,8 +124,8 @@ binds {
     // The bar's launcher (bardeck/palette.py); rofi only when the bar's daemon is down.
     Mod+D repeat=false hotkey-overlay-title="launcher" { spawn-sh "bardeck open palette || rofi -show combi -combi-modes run,drun -modes combi,drun,run,window -terminal alacritty"; }
     Mod+Shift+V repeat=false hotkey-overlay-title="clipboard history" { spawn "bardeck" "open" "clip"; }
-    // Dictate into the active tmux pane through Gemini Live (rcmon/dictate.py); again = stop.
-    Mod+Alt+V repeat=false hotkey-overlay-title="dictate into tmux (Gemini Live)" { spawn-sh "~/rcmon-live/.venv/bin/python ~/rcmon-live/dictate.py >/dev/null 2>&1"; }
+    // Dictate into the focused window through Gemini Live (rcmon/dictate.py): a tmux pane or, elsewhere, wtype; again = stop.
+    Mod+Alt+V repeat=false hotkey-overlay-title="dictate (Gemini Live)" { spawn-sh "~/rcmon-live/.venv/bin/python ~/rcmon-live/dictate.py >/dev/null 2>&1"; }
     Mod+Z hotkey-overlay-title="alacritty" { spawn "alacritty"; }
     // niri opens every new window as a new column on the right; this one opens
     // the terminal under the focused window instead, in the same column.
