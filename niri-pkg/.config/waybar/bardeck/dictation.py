@@ -43,10 +43,11 @@ from .core import rgba, text
 GLYPH = {
     "connecting": "\U000f036c", "listening": "\U000f036c", "finishing": "\U000f036c",  # microphone
     "done": "\U000f012c", "cancelled": "\U000f0156", "error": "\U000f0026",  # check, close, alert
+    "paused": "\U000f036d",  # microphone-off
 }
 GLYPH_TMUX, GLYPH_WINDOW, GLYPH_RETURN = "\U000f018d", "\U000f05af", "\U000f0311"  # console, window, return
 TONE = {"connecting": "warn", "listening": "hit", "finishing": "info", "done": "ok", "cancelled": "dim",
-        "error": "hit"}
+        "error": "hit", "paused": "dim"}
 ENDED = ("done", "cancelled", "error")
 HOLD = {"done": 0.9, "cancelled": 0.5, "error": 4.0}
 FADE_IN, FADE_OUT = 0.12, 0.18
@@ -174,7 +175,8 @@ def draw(cr, model: Model, now: float, hits: core.Hits | None = None) -> tuple[f
     else:
         body, lines = field_lines(cr, model, text_w, FS)
         if not body:
-            hint = {"connecting": "connecting…", "finishing": "the last words…"}.get(model.state, "listening — speak")
+            hint = {"connecting": "connecting…", "finishing": "the last words…",
+                    "paused": "paused — space resumes"}.get(model.state, "listening — speak")
             body = f'<span foreground="{core.PALETTE["dim"]}">{hint}</span>'
             lines = 1
     line_h = FS * 1.32
@@ -266,8 +268,9 @@ def draw(cr, model: Model, now: float, hits: core.Hits | None = None) -> tuple[f
     clock = f"{secs // 60}:{secs % 60:02d}"
     right = W - P
     right -= text(cr, right, mid, clock, 11, "dim", align=1, valign=0.5) + 12
-    if model.state in ("connecting", "listening"):
-        for key, what in (("esc", "cancel"), ("⏎", "send")):  # right to left
+    if model.state in ("connecting", "listening", "paused"):
+        keys = (("esc", "cancel"), ("␣", "resume" if model.state == "paused" else "pause"), ("⏎", "send"))
+        for key, what in keys:  # right to left
             ww = core.text_w(cr, what, 10)
             text(cr, right, mid, what, 10, "dim", align=1, valign=0.5)
             right -= ww + 5
@@ -348,7 +351,7 @@ class DictationPill:
     def frame(self) -> bool:
         m, now = self.model, time.monotonic()
         m.tick()
-        if m.state not in ENDED and now - m.heard > DEAD_S:
+        if m.state not in ENDED and now - m.heard > DEAD_S:  # paused still sends levels
             m.apply({"state": "error", "error": "dictate stopped answering"})
             give_keys_back()
         if m.ended is not None and m.alpha(now) <= 0:
