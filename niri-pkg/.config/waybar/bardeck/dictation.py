@@ -46,6 +46,7 @@ GLYPH = {
     "paused": "\U000f036d",  # microphone-off
 }
 GLYPH_TMUX, GLYPH_WINDOW, GLYPH_RETURN = "\U000f018d", "\U000f05af", "\U000f0311"  # console, window, return
+GLYPH_CLIPBOARD = "\U000f0147"  # clipboard-text: no window had the focus and no tmux client ran
 TONE = {"connecting": "warn", "listening": "hit", "finishing": "info", "done": "ok", "cancelled": "dim",
         "error": "hit", "paused": "dim"}
 ENDED = ("done", "cancelled", "error")
@@ -250,8 +251,9 @@ def draw(cr, model: Model, now: float, hits: core.Hits | None = None) -> tuple[f
     # the row under it: a chip for where the words go, its name, then keys or the clock
     y = fy + fh + 10
     mid = y + 11
-    kind_label, kind_tone, kind_glyph = (("tmux", "info", GLYPH_TMUX) if model.kind == "tmux"
-                                         else ("window", "purple", GLYPH_WINDOW))
+    kind_label, kind_tone, kind_glyph = {"tmux": ("tmux", "info", GLYPH_TMUX),
+                                         "clipboard": ("clipboard", "warn", GLYPH_CLIPBOARD)}.get(
+        model.kind, ("window", "purple", GLYPH_WINDOW))
     cw = core.text_w(cr, kind_label, 10) + 30
     x = field_x
     core.rrect(cr, x + 0.5, mid - 8.5, cw - 1, 17, 8.5)
