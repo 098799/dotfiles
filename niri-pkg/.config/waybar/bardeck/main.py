@@ -6,6 +6,7 @@
     bardeck panel FILE PANEL [--scale N] [--warm S]               a panel to a PNG
     bardeck open PANEL                 open a panel by key, pinned, centred on the focused output
                                        (palette: the launcher, clip: the clipboard history)
+    (socket) dictate {json}            rcmon's dictate.py (Mod+Alt+V): the dictation pill (dictation.py)
     BARDECK_TRACE=1 bardeck daemon     print how long each panel takes to open
 
 STRIP / PANEL: quota sys net dev cam audio power disp notif clock ws (ws: a strip per output; its panel,
@@ -159,6 +160,9 @@ class Daemon:
         self.GLib = GLib
         self.s, self.quota, self.strips, self.panels = build()
         self.deck = Deck(self.panels)
+        from .dictation import DictationPill
+
+        self.dictation = DictationPill()  # rcmon's dictate.py: `dictate {json}` datagrams
         self.ws = WsStrip(self.draw_ws)
         self.panels["ws"].src = self.ws  # the overview reads the strip's niri state: no reads of its own
         self.ws.agents = self.strips["agents"][0].m  # Claude's state on its mascot
@@ -368,6 +372,9 @@ class Daemon:
             core.log(f"open: no panel {name!r}")
 
     def message(self, msg: str) -> None:
+        if msg.startswith("dictate "):
+            self.dictation.message(msg[8:])
+            return
         parts = msg.split()
         if len(parts) == 2 and parts[0] == "open":
             self.open(parts[1])
@@ -435,7 +442,7 @@ def daemon() -> int:
     def on_ctl(*_args) -> bool:
         while True:
             try:
-                msg = ctl.recv(256).decode(errors="replace")
+                msg = ctl.recv(8192).decode(errors="replace")  # dictate's datagrams carry text
             except BlockingIOError:
                 return True
             GLib.idle_add(lambda msg=msg: d.message(msg) or False)
