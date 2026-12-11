@@ -126,8 +126,8 @@ binds {
     Mod+Shift+V repeat=false hotkey-overlay-title="clipboard history" { spawn "bardeck" "open" "clip"; }
     // Dictate into the focused window through Gemini Live (rcmon/dictate.py): a tmux pane or, elsewhere, wtype; again = stop.
     Mod+Alt+V repeat=false hotkey-overlay-title="dictate (Gemini Live)" { spawn-sh "~/rcmon-live/.venv/bin/python ~/rcmon-live/dictate.py >/dev/null 2>&1"; }
-    // Push-to-talk: the Corne's and the TOTEM's right outer thumb, held (tap = Enter), sends
-    // F18 at the hold and F19 at the release (firmware: crkbd/keymaps/tg PTT_ENT, totem ptt_ent).
+    // Push-to-talk: the Corne's bottom-right key (crkbd/keymaps/tg PTT) sends F18 at the press
+    // and F19 at the release; the TOTEM's right outer thumb held (ptt_ent; tap = Enter) the same.
     // xkb's evdev rules name F18 XF86Launch9. F18 only starts (`--start`); F19 stops with a
     // direct kill, or, when dictate has no pid yet (let go within ~130 ms), leaves a stop request.
     XF86Launch9 repeat=false hotkey-overlay-title="push-to-talk: start" { spawn-sh "exec ~/rcmon-live/.venv/bin/python ~/rcmon-live/dictate.py --start >/dev/null 2>&1"; }
