@@ -390,6 +390,7 @@ class WsStrip:
         a = next((a for a in m.agents if not a.remote
                   and ((session and a.session == session) or (pid and a.pid == pid))), None)
         if a is None:
+            m.unknown((session, pid))
             return None
         if a.group in ("waiting", "error"):
             return a.group

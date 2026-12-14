@@ -74,8 +74,10 @@ EDGE_GAP_S = 30     # an edge asks rcmon at most this often
 FLOOR_S = 300       # and it is asked at least this often
 GLAB_OPEN_S, GLAB_STRIP_S = 60, 300
 # A claude process that is working (streaming, running a tool, its spinner) burns
-# 4-6 ticks/s; one at a prompt ~1.2 (measured 13 Oct 2026). Between: the edge.
-BUSY_TICKS_PER_S = 3.0
+# 4-6 ticks/s; one at a prompt ~1.2 (measured 13 Oct 2026). On 14 Dec 2026 a working
+# one that waits on a tool burned only 2.0-2.75 (3.0 faded it as stopped), one at a
+# prompt 0-0.5 with a rare single 2.0 (the two-alike rule drops a single sample).
+BUSY_TICKS_PER_S = 1.5
 
 GLYPH_ROBOT, GLYPH_ROBOT_IDLE = "\U000f06a9", "\U000f167a"
 GLYPH_MR, GLYPH_QUEUE, GLYPH_HAND = "\U000f04c2", "\U000f027b", "\U000f0e46"
@@ -196,6 +198,7 @@ class Agents:
         self._busy: dict[int, bool] = {}                 # pid -> busy at the last sample
         self.steady: dict[int, bool] = {}                # pid -> busy, two samples alike (ws.py's mascot)
         self._busy_asked: dict[int, bool] = {}           # pid -> busy when rcmon was last asked
+        self._unknown: set = set()                       # Claudes ws.py found that rcmon did not name
         self._locks_mtime = 0.0
         self._queue_mtime = 0.0
         self._titles: dict[str, str] = {}
@@ -252,6 +255,13 @@ class Agents:
         if not self.watching:
             self.watching = True
             GLib.timeout_add_seconds(TICK_S, self._tick)
+
+    def unknown(self, key) -> None:
+        """ws.py found a Claude rcmon did not name (a session started by hand, which
+        makes no cmon lock, so no edge): ask rcmon at the next edge gap, once per Claude."""
+        if key not in self._unknown:
+            self._unknown.add(key)
+            self._pending = True
 
     def changed(self) -> None:
         for cb in self._notify:
