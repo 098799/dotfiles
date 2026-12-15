@@ -132,7 +132,8 @@ binds {
     // direct kill, or, when dictate has no pid yet (let go within ~130 ms), leaves a stop request.
     XF86Launch9 repeat=false hotkey-overlay-title="push-to-talk: start" { spawn-sh "exec ~/rcmon-live/.venv/bin/python ~/rcmon-live/dictate.py --start >/dev/null 2>&1"; }
     F19 repeat=false hotkey-overlay-title="push-to-talk: stop" { spawn-sh "p=$(cat /run/user/1000/dictate/dictate.lock 2>/dev/null) && grep -qa dictate.py /proc/$p/cmdline 2>/dev/null && kill -INT $p || { mkdir -p /run/user/1000/dictate && touch /run/user/1000/dictate/stop-request; }"; }
-    Mod+Z hotkey-overlay-title="alacritty" { spawn "alacritty"; }
+    // PERFLOG_TERM_T0: perflog.zsh logs the time from this key to the first prompt (~/perflog/README.md).
+    Mod+Z hotkey-overlay-title="alacritty" { spawn-sh "PERFLOG_TERM_T0=$(date +%s.%N) exec alacritty"; }
     // niri opens every new window as a new column on the right; this one opens
     // the terminal under the focused window instead, in the same column.
     Mod+Shift+Z hotkey-overlay-title="alacritty below" { spawn "niri-spawn-below" "alacritty"; }
