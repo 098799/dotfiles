@@ -29,6 +29,8 @@ spawn-at-startup "w95-sysmon" "--hidden"
 // xsettingsd still matters: it is what tells the Xwayland apps (anything
 // not yet ported) their DPI, theme and fonts.
 spawn-at-startup "xsettingsd"
+// The voice pilot's desk Claude (rcmon/pilot): started now, so the first request does not wait for it.
+spawn-sh-at-startup "sleep 20; ~/rcmon-live/pilotctl.py session start >/dev/null 2>&1"
 // Screen sharing (Slack, Meet, OBS, and `niri-record-window`'s picker) goes
 // through xdg-desktop-portal, which reads XDG_CURRENT_DESKTOP ONCE at start to
 // choose a backend. systemd --user outlives a logout, so the portal left over

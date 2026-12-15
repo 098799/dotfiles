@@ -132,6 +132,10 @@ binds {
     // direct kill, or, when dictate has no pid yet (let go within ~130 ms), leaves a stop request.
     XF86Launch9 repeat=false hotkey-overlay-title="push-to-talk: start" { spawn-sh "exec ~/rcmon-live/.venv/bin/python ~/rcmon-live/dictate.py --start >/dev/null 2>&1"; }
     F19 repeat=false hotkey-overlay-title="push-to-talk: stop" { spawn-sh "p=$(cat /run/user/1000/dictate/dictate.lock 2>/dev/null) && grep -qa dictate.py /proc/$p/cmdline 2>/dev/null && kill -INT $p || { mkdir -p /run/user/1000/dictate && touch /run/user/1000/dictate/stop-request; }"; }
+    // Voice pilot: tap SYM, then hold the same push-to-talk key: Super+F18 at the press, the
+    // same F19 at the release. The words go to rcmon's pilotctl (rcmon/pilot/README.md),
+    // which opens or shows what was asked for, instead of being typed.
+    Mod+XF86Launch9 repeat=false hotkey-overlay-title="push-to-talk: voice pilot" { spawn-sh "exec ~/rcmon-live/.venv/bin/python ~/rcmon-live/dictate.py --start --agent >/dev/null 2>&1"; }
     // PERFLOG_TERM_T0: perflog.zsh logs the time from this key to the first prompt (~/perflog/README.md).
     Mod+Z hotkey-overlay-title="alacritty" { spawn-sh "PERFLOG_TERM_T0=$(date +%s.%N) exec alacritty"; }
     // niri opens every new window as a new column on the right; this one opens
