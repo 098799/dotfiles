@@ -73,6 +73,10 @@
     {
       "passKeys": "u p U P j ;",
       "pattern": "https?://cycle.agents.legartis.ai/*"
+    },
+    {
+      "passKeys": "i o k l u p j ; g G y ? /",
+      "pattern": "https?://agents.legartis.ai/*"
     }
   ]
 }
